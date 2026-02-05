@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבחן אינטראקטיבי: הלכות מוקצה</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; color: #333; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { max-width: 700px; width: 100%; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        h1 { color: #1a73e8; text-align: center; border-bottom: 2px solid #1a73e8; padding-bottom: 10px; }
+        .step { display: none; }
+        .step.active { display: block; }
+        input[type="text"] { width: 100%; padding: 12px; margin: 20px 0; border: 2px solid #ddd; border-radius: 10px; font-size: 16px; outline: none; }
+        .question-card { margin-bottom: 30px; padding: 20px; background: #fff; border: 1px solid #e0e0e0; border-radius: 15px; }
+        .question-text { font-size: 18px; font-weight: bold; margin-bottom: 15px; color: #202124; }
+        .options { list-style: none; padding: 0; }
+        .options li { margin: 10px 0; padding: 12px 15px; background: #f8f9fa; border: 1px solid #dadce0; border-radius: 10px; cursor: pointer; transition: all 0.2s; position: relative; }
+        
+        /* עיצוב תשובות */
+        .options li.correct { background: #d4edda !important; border-color: #28a745 !important; color: #155724; font-weight: bold; }
+        .options li.wrong { background: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }
+        .options li.disabled { cursor: default; pointer-events: none; }
+
+        .hint-btn { background: none; border: none; color: #1a73e8; cursor: pointer; font-size: 14px; text-decoration: underline; margin-bottom: 10px; padding: 0; }
+        .hint-text { display: none; font-size: 14px; color: #5f6368; font-style: italic; margin-bottom: 10px; background: #fffde7; padding: 5px; border-radius: 5px; }
+        button.main-btn { width: 100%; padding: 15px; background: #1a73e8; color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
+        .score-circle { width: 120px; height: 120px; border-radius: 50%; background: #e8f0fe; color: #1a73e8; line-height: 120px; font-size: 36px; font-weight: bold; margin: 20px auto; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 מבחן בהלכות מוקצה</h1>
+
+    <div id="step1" class="step active">
+        <p style="text-align: center; font-size: 18px;">ברוכים הבאים! אנא הזינו את שמכם כדי להתחיל.</p>
+        <input type="text" id="userName" placeholder="שם מלא...">
+        <button class="main-btn" onclick="startQuiz()">התחל במבחן</button>
+    </div>
+
+    <div id="step2" class="step">
+        <div id="quizContainer"></div>
+        <button id="submitBtn" class="main-btn" onclick="submitQuiz()">סיים ושלח תוצאות</button>
+    </div>
+
+    <div id="step3" class="step">
+        <div id="result" style="text-align: center;">
+            <h2>המבחן הסתיים!</h2>
+            <div class="score-circle"><span id="finalScore">0</span></div>
+            <p id="feedbackMessage"></p>
+            <p>התוצאות נשלחו למערכת.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbwbGFZesb-x_CLQLETLB-Se4pbl9HquJ3-nZxrEcYn6GxsWMCO_TrCmieVstG2RoQmz/exec';
+    
+    const questions = [
+        {
+            q: "מהו אחד הטעמים המרכזיים שנתן הרמב\"ם לאיסור מוקצה?",
+            options: ["מכיוון שחפצים אלו עלולים להישבר אם יטלטלו אותם.", "כדי ששביתת האדם תהיה ניכרת והשבת לא תיראה כיום חול שבו מטלטלים חפצים כרגיל.", "רק כדי שלא נבוא להוציא מרשות לרשות מחוץ לבית.", "כדי למנוע מאנשים להתעמל בשבת על ידי סחיבת משאות כבדים."],
+            correct: 1,
+            hint: "חשבי על ההבדל בין יום חול ליום שבת מבחינת סדר וארגון הבית."
+        },
+        {
+            q: "כיצד מוגדרת הקטגוריה 'מוקצה מחמת גופו'?",
+            options: ["חפץ שמשמש בסיס לדבר האסור.", "כל דבר שאינו כלי ואינו ראוי למאכל אדם או בהמה במצבו הנוכחי.", "כלי יקר ערך שהבעלים מקפיד להשתמש בו רק למטרה ספציפית.", "כלי שמלאכתו לאיסור ומשתמשים בו רק לצורך גופו ומקומו."],
+            correct: 1,
+            hint: "חשבי על חפצים מהטבע כמו אבנים או חול."
+        },
+        {
+            q: "איזה מהחפצים הבאים נחשב ל'מוקצה מחמת חסרון כיס'?",
+            options: ["סידור תפילה.", "ערימת חול בחצר.", "שאריות של כלי שבור שאין להן שום שימוש.", "סכין שחיטה יקרה שהבעלים מקפיד לא להשתמש בה לחיתוך רגיל."],
+            correct: 3,
+            hint: "חפשי חפץ שיש לו ערך כספי גבוה ושימוש ייחודי בלבד."
+        },
+        {
+            q: "מדוע קמח (לא מבושל) נחשב למוקצה מחמת גופו?",
+            options: ["מכיוון שהוא יקר מאוד והבעלים חוסך אותו.", "הוא לא מוקצה, מותר לטלטל כל אוכל בשבת.", "מכיוון שהוא נחשב כ'כלי שמלאכתו לאיסור'.", "מכיוון שהוא אינו ראוי למאכל במצבו הנוכחי ואסור לבשל בשבת."],
+            correct: 3,
+            hint: "האם ניתן לאכול קמח ישר מהשקית בשבת?"
+        },
+        {
+            q: "האם סחורה העומדת למכירה (כמו בגדים בחנות) נחשבת מוקצה? ואם כן, מאיזה סוג?",
+            options: ["לא, כי בגדים הם 'כלי שמלאכתו להיתר'.", "כן, כלי שמלאכתו לאיסור.", "כן, מוקצה מחמת חסרון כיס.", "כן, מוקצה מחמת גופו."],
+            correct: 2,
+            hint: "חשבי על היחס של בעל החנות לחפצים שהוא מתכוון למכור כחדשים."
+        }
+    ];
+
+    let userAnswers = [];
+    let score = 0;
+
+    function startQuiz() {
+        if (document.getElementById('userName').value.trim() === "") return alert("אנא הזינו שם");
+        document.getElementById('step1').classList.remove('active');
+        document.getElementById('step2').classList.add('active');
+        renderQuiz();
+    }
+
+    function renderQuiz() {
+        const container = document.getElementById('quizContainer');
+        questions.forEach((q, qIdx) => {
+            let html = `<div class="question-card">
+                <p class="question-text">${qIdx + 1}. ${q.q}</p>
+                <button class="hint-btn" onclick="toggleHint(${qIdx})">💡 הצג רמז</button>
+                <div id="hint-${qIdx}" class="hint-text">${q.hint}</div>
+                <ul class="options" id="options-${qIdx}">`;
+            q.options.forEach((opt, oIdx) => {
+                html += `<li id="q${qIdx}o${oIdx}" onclick="handleSelection(${qIdx}, ${oIdx})">${opt}</li>`;
+            });
+            html += `</ul></div>`;
+            container.innerHTML += html;
+        });
+    }
+
+    function toggleHint(idx) {
+        const hint = document.getElementById(`hint-${idx}`);
+        hint.style.display = hint.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function handleSelection(qIdx, oIdx) {
+        if (userAnswers[qIdx] !== undefined) return; // מונע בחירה חוזרת
+
+        const isCorrect = oIdx === questions[qIdx].correct;
+        userAnswers[qIdx] = oIdx;
+        
+        if (isCorrect) score++;
+
+        // צביעת התשובה שנבחרה
+        const selectedEl = document.getElementById(`q${qIdx}o${oIdx}`);
+        if (isCorrect) {
+            selectedEl.classList.add('correct');
+        } else {
+            selectedEl.classList.add('wrong');
+            // מרקור התשובה הנכונה
+            document.getElementById(`q${qIdx}o${questions[qIdx].correct}`).classList.add('correct');
+        }
+
+        // ביטול אפשרות ללחוץ על שאר האפשרויות בשאלה זו
+        const list = document.getElementById(`options-${qIdx}`);
+        Array.from(list.children).forEach(li => li.classList.add('disabled'));
+    }
+
+    async function submitQuiz() {
+        if (userAnswers.filter(a => a !== undefined).length < questions.length) {
+            return alert("אנא ענו על כל השאלות לפני הסיום.");
+        }
+
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.innerText = "שולח נתונים...";
+
+        const finalScorePercent = Math.round((score / questions.length) * 100);
+        const details = questions.map((_, i) => userAnswers[i] === questions[i].correct ? "V" : "X");
+
+        try {
+            await fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: document.getElementById('userName').value,
+                    score: finalScorePercent,
+                    answers: details
+                })
+            });
+
+            document.getElementById('finalScore').innerText = finalScorePercent + "%";
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step3').classList.add('active');
+            document.getElementById('feedbackMessage').innerText = finalScorePercent >= 80 ? "מצוין! בקיאות מרשימה." : "עבודה יפה, כדאי לעבור על הטעויות וללמוד.";
+        } catch (e) {
+            alert("שגיאה בשליחה.");
+            submitBtn.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>
